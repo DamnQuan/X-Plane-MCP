@@ -93,7 +93,7 @@
 ```json
 {"type": "camera.keyframe.play", "params": {
   "frames": [
-    {"t": 0.0, "pos": [-120.0, 8.0, 60.0], "yaw_deg": 45.0, "pitch_deg": -10.0, "roll_deg": 0.0},
+    {"t": 0.0, "pos": [-120.0, 8.0, 60.0], "yaw_deg": 45.0, "pitch_deg": -10.0, "roll_deg": 0.0, "zoom": 1.0},
     {"t": 4.0, "pos": [-40.0, 12.0, 20.0], "yaw_deg": 90.0, "pitch_deg": -14.0, "roll_deg": 0.0},
     {"t": 9.5, "pos": [30.0, 10.0, -30.0], "yaw_deg": 135.0, "pitch_deg": -8.0, "roll_deg": 0.0}
   ],
@@ -103,7 +103,7 @@
 }}
 ```
 
-约束:2–64 帧;`t` 严格递增,首帧 `t ≥ 0`,总时长 ≤ 600;`pos` 为飞行器局部坐标系 [x, y, z](米,与 DataRef `sim/flightmodel/position/local_x` 同基准,单位米);角度单位度,roll 限 ±60。`min_agl_m` 0–100,钳制生效时在状态日志中记录。未启用相机接管时自动先接管。播放结束:`hold_last=false` 时自动释放控制权。
+约束:2–64 帧;`t` 严格递增,首帧 `t ≥ 0`,总时长 ≤ 600;`pos` 为飞行器局部坐标系 [x, y, z](米,与 DataRef `sim/flightmodel/position/local_x` 同基准,单位米);角度单位度,roll 限 ±60;`zoom` 可选(0.2–5.0,默认 1.0 = 正常视场,随关键帧插值,用于希区柯克变焦等视场变化镜头)。`min_agl_m` 0–100,钳制生效时在状态日志中记录。未启用相机接管时自动先接管。播放结束:`hold_last=false` 时自动释放控制权。
 
 ### camera.stop
 

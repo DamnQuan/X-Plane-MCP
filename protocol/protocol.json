@@ -39,6 +39,7 @@
       "first_t": [0, 600],
       "duration_sec": [0.1, 600],
       "roll_deg": [-60, 60],
+      "zoom": [0.2, 5.0],
       "min_agl_m": [0, 100],
       "easing": ["linear", "smooth"],
       "hold_last": [false, true]
