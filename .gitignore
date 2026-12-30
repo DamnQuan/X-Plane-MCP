@@ -28,6 +28,8 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+dist/
+.eggs/
 
 # Editors / IDE / OS
 .vs/
