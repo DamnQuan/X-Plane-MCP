@@ -22,6 +22,7 @@ KEYFRAME_LIMITS = {
     "frame_count": (2, 64),
     "duration_sec": (0.1, 600.0),
     "roll_deg": (-60.0, 60.0),
+    "zoom": (0.2, 5.0),
     "min_agl_m": (0.0, 100.0),
 }
 CENTER_VALUES = ("aircraft", "anchor")
@@ -107,6 +108,15 @@ def validate_keyframes(params: dict) -> tuple[dict, list[str]]:
                 warnings.append(f"roll_deg={roll} clamped to [{rlo}, {rhi}]")
                 roll = rlo if roll < rlo else rhi
             frame["roll_deg"] = float(roll)
+        if "zoom" in f:
+            zoom = f["zoom"]
+            if isinstance(zoom, bool) or not isinstance(zoom, (int, float)):
+                raise ValidationError("frame.zoom must be a number")
+            zlo, zhi = KEYFRAME_LIMITS["zoom"]
+            if zoom < zlo or zoom > zhi:
+                warnings.append(f"zoom={zoom} clamped to [{zlo}, {zhi}]")
+                zoom = zlo if zoom < zlo else zhi
+            frame["zoom"] = float(zoom)
         clean_frames.append(frame)
 
     duration = clean_frames[-1]["t"]

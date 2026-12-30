@@ -42,7 +42,10 @@ python scripts/smoke_test.py    # → SMOKE OK
 
 ## MCP 工具一览
 
-`xp_status`, `xp_camera_take_control`, `xp_camera_release_control`, `xp_camera_stop`, `xp_camera_orbit`, `xp_camera_keyframe_shot`, `xp_env_set_time`, `xp_replay_set_anchor`, `xp_replay_get_anchor`, `xp_shot_mark`, `xp_record_start`, `xp_record_stop`, `xp_record_chapter`
+`xp_status`, `xp_camera_take_control`, `xp_camera_release_control`, `xp_camera_stop`, `xp_camera_orbit`, `xp_camera_keyframe_shot`, `xp_camera_preset`, `xp_env_set_time`, `xp_replay_set_anchor`, `xp_replay_get_anchor`, `xp_shot_mark`, `xp_record_start`, `xp_record_stop`, `xp_record_chapter`
+
+**导演技法预设**（`xp_camera_preset`，基于飞机当前位置/朝向自动生成关键帧）：
+`hitchcock_zoom` 希区柯克变焦（《迷魂记》滑动变焦，主体大小恒定、背景透视畸变）、`crash_push_in` 斯科塞斯急推（《好家伙》）、`crane_reveal` 升降机大揭示、`whip_pan` 甩镜转场、`dutch_orbit` 荷兰角倾斜环绕（《第三盏灯》）、`low_chase` 低角度追逐环绕。可调 `duration_sec`、`scale`（距离倍率）、`roll_deg`/`sweep_deg`（预设相关）。
 
 配置（环境变量）：`XPMCP_PLUGIN_HOST/PORT/TIMEOUT/RETRIES`；`OBS_HOST/PORT/PASSWORD`（不配置时录制工具显式报错）。
 

@@ -109,6 +109,30 @@ TOOLS = [
         ),
     },
     {
+        "name": "xp_camera_preset",
+        "description": (
+            "Director-technique preset shots, generated from the aircraft's current "
+            "position/heading and played as validated spline shots. Assumes the aircraft "
+            "is stationary or slow-moving. Presets: hitchcock_zoom (Vertigo dolly zoom, "
+            "background distorts while subject size stays constant), crash_push_in "
+            "(Scorsese rapid push-in), crane_reveal (low close-up rising to epic wide), "
+            "whip_pan (fast pan transition), dutch_orbit (tilted-horizon orbit), "
+            "low_chase (low-angle chase orbit)."
+        ),
+        "inputSchema": _schema(
+            {
+                "preset": {"type": "string", "enum": [
+                    "hitchcock_zoom", "crash_push_in", "crane_reveal",
+                    "whip_pan", "dutch_orbit", "low_chase"]},
+                "duration_sec": {"type": "number", "description": "Override preset duration, 0.5..600"},
+                "scale": {"type": "number", "description": "Distance scale multiplier, 0.1..20, default 1.0"},
+                "roll_deg": {"type": "number", "description": "dutch_orbit only: camera roll, -60..60"},
+                "sweep_deg": {"type": "number", "description": "whip_pan only: pan sweep, 20..300"},
+            },
+            ["preset"],
+        ),
+    },
+    {
         "name": "xp_env_set_time",
         "description": "Set the time of day (sim/time/local_time_sec).",
         "inputSchema": _schema(
@@ -199,6 +223,20 @@ class ToolRouter:
                 data = self.plugin.request("camera.keyframe.play", params)
                 if warnings:
                     data = dict(data or {})
+                    data["warnings"] = warnings
+                return data, False
+            if name == "xp_camera_preset":
+                from .presets import PRESETS, build_preset
+
+                preset = args.get("preset")
+                if preset not in PRESETS:
+                    return {"error": f"preset must be one of {list(PRESETS)}"}, True
+                status = self.plugin.status()
+                method, params, warnings = build_preset(preset, status, args)
+                data = self.plugin.request(method, params)
+                data = dict(data or {})
+                data["preset"] = preset
+                if warnings:
                     data["warnings"] = warnings
                 return data, False
             if name == "xp_env_set_time":
