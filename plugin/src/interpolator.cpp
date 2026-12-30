@@ -6,7 +6,7 @@ bool KeyframeTrack::build(const std::vector<Keyframe>& frames, const std::string
     if (frames.size() < 2) return false;
     smooth_ = (easing == "smooth");
 
-    times_.clear(); pos_.clear(); yaw_.clear(); pitch_.clear(); roll_.clear();
+    times_.clear(); pos_.clear(); yaw_.clear(); pitch_.clear(); roll_.clear(); zoom_.clear();
     for (const Keyframe& f : frames) {
         times_.push_back(f.t);
         pos_.push_back(f.pos);
@@ -14,11 +14,12 @@ bool KeyframeTrack::build(const std::vector<Keyframe>& frames, const std::string
         yaw_.push_back(unwrapDeg(f.ang.yaw, prevYaw));
         pitch_.push_back(f.ang.pitch);
         roll_.push_back(f.ang.roll);
+        zoom_.push_back(f.zoom);
     }
     return true;
 }
 
-bool KeyframeTrack::sample(double t, Vec3& outPos, Angles& outAng) const {
+bool KeyframeTrack::sample(double t, Vec3& outPos, Angles& outAng, double& outZoom) const {
     const size_t n = times_.size();
     if (n < 2 || t > times_.back() || t < times_.front()) return false;
 
@@ -39,6 +40,7 @@ bool KeyframeTrack::sample(double t, Vec3& outPos, Angles& outAng) const {
     outAng.yaw = catmullRom(yaw_[a], yaw_[i], yaw_[i + 1], yaw_[b], ue);
     outAng.pitch = catmullRom(pitch_[a], pitch_[i], pitch_[i + 1], pitch_[b], ue);
     outAng.roll = catmullRom(roll_[a], roll_[i], roll_[i + 1], roll_[b], ue);
+    outZoom = catmullRom(zoom_[a], zoom_[i], zoom_[i + 1], zoom_[b], ue);
     return true;
 }
 

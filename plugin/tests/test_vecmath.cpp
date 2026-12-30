@@ -41,23 +41,23 @@ static void testKeyframeTrack() {
     CHECK(tr.build(frames, "smooth"));
     CHECK(near(tr.duration(), 4.0));
 
-    Vec3 p; Angles a;
-    CHECK(tr.sample(0.0, p, a));
+    Vec3 p; Angles a; double z = 1.0;
+    CHECK(tr.sample(0.0, p, a, z));
     CHECK(near(p.x, 0.0));
 
     // t=2 lands exactly on the middle keyframe; interior points stay between
     // the endpoints (Catmull-Rom with clamped end tangents is not linear).
-    CHECK(tr.sample(2.0, p, a));
+    CHECK(tr.sample(2.0, p, a, z));
     CHECK(near(p.x, 100.0));
-    CHECK(tr.sample(1.0, p, a));
+    CHECK(tr.sample(1.0, p, a, z));
     CHECK(p.x > 0.0 && p.x < 100.0);
 
-    CHECK(tr.sample(4.0, p, a));
+    CHECK(tr.sample(4.0, p, a, z));
     CHECK(near(p.x, 200.0));
     CHECK(near(a.yaw, 180.0));
 
-    CHECK(!tr.sample(5.0, p, a));  // past end
-    CHECK(!tr.sample(-0.5, p, a)); // before start
+    CHECK(!tr.sample(5.0, p, a, z));  // past end
+    CHECK(!tr.sample(-0.5, p, a, z)); // before start
 }
 
 static void testKeyframeYawUnwrap() {
@@ -69,8 +69,8 @@ static void testKeyframeYawUnwrap() {
     };
     KeyframeTrack tr;
     CHECK(tr.build(frames, "linear"));
-    Vec3 p; Angles a;
-    CHECK(tr.sample(0.5, p, a));
+    Vec3 p; Angles a; double z = 1.0;
+    CHECK(tr.sample(0.5, p, a, z));
     CHECK(near(std::fmod(a.yaw, 360.0), 0.0, 45.0));
 }
 
@@ -82,7 +82,7 @@ static void testOrbitAtZero() {
     o.azimuthRateDegS = 0.0;
     o.elevationDeg = 0.0;
     Vec3 center{500.0, 100.0, 500.0};
-    Vec3 p; Angles a;
+    Vec3 p; Angles a; double z = 1.0;
     o.sample(0.0, center, p, a);
     // Azimuth 0 = due north = -z direction, same altitude.
     CHECK(near(p.x, center.x));
@@ -99,10 +99,31 @@ static void testOrbitElevation() {
     o.radius = 100.0;
     o.elevationDeg = 90.0; // straight above
     Vec3 center{0.0, 100.0, 0.0};
-    Vec3 p; Angles a;
+    Vec3 p; Angles a; double z = 1.0;
     o.sample(0.0, center, p, a);
     CHECK(near(p.y, center.y + 100.0, 1e-6));
     CHECK(near(a.pitch, -90.0, 1e-6));
+}
+
+static void testZoomInterpolation() {
+    std::vector<Keyframe> zoomFrames = {
+        {0.0, {0, 0, 0}, {0, 0, 0}, 1.0},
+        {1.0, {0, 0, 0}, {0, 0, 0}, 0.25},
+    };
+    KeyframeTrack ztr;
+    CHECK(ztr.build(zoomFrames, "linear"));
+    Vec3 p; Angles a; double z = -1;
+    CHECK(ztr.sample(0.0, p, a, z) && near(z, 1.0));
+    CHECK(ztr.sample(0.5, p, a, z) && near(z, 0.625));
+    CHECK(ztr.sample(1.0, p, a, z) && near(z, 0.25));
+    // Missing zoom defaults to 1.0 throughout.
+    std::vector<Keyframe> noZoom = {
+        {0.0, {0, 0, 0}, {0, 0, 0}},
+        {1.0, {0, 0, 0}, {0, 0, 0}},
+    };
+    KeyframeTrack ztr2;
+    CHECK(ztr2.build(noZoom, "linear"));
+    CHECK(ztr2.sample(0.5, p, a, z) && near(z, 1.0));
 }
 
 static void testEasing() {
@@ -114,12 +135,12 @@ static void testEasing() {
     KeyframeTrack lin, sm;
     CHECK(lin.build(frames, "linear"));
     CHECK(sm.build(frames, "smooth"));
-    Vec3 p; Angles a;
-    lin.sample(0.25, p, a);
+    Vec3 p; Angles a; double z = 1.0;
+    lin.sample(0.25, p, a, z);
     CHECK(near(p.x, 20.3125));
-    sm.sample(0.25, p, a); // smoothstep(0.25) = 0.15625
+    sm.sample(0.25, p, a, z); // smoothstep(0.25) = 0.15625
     CHECK(near(p.x, 11.0931396484375));
-    lin.sample(0.5, p, a);
+    lin.sample(0.5, p, a, z);
     CHECK(near(p.x, 50.0));
 }
 
@@ -129,6 +150,7 @@ int main() {
     testKeyframeYawUnwrap();
     testOrbitAtZero();
     testOrbitElevation();
+    testZoomInterpolation();
     testEasing();
     if (g_failures == 0) {
         std::printf("test_vecmath: all passed\n");

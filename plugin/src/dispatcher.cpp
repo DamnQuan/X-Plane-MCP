@@ -24,6 +24,7 @@ constexpr double kOrbitOffsetMin = -2000.0, kOrbitOffsetMax = 2000.0;
 constexpr double kOrbitAzimStartMin = -360.0, kOrbitAzimStartMax = 360.0;
 constexpr double kOrbitRateMin = -90.0, kOrbitRateMax = 90.0;
 constexpr double kFrameRollMax = 60.0;
+constexpr double kZoomMin = 0.2, kZoomMax = 5.0;
 constexpr double kShotDurationMax = 600.0;
 constexpr double kMinAglMax = 100.0;
 constexpr double kTimeOfDayMax = 86399.0;
@@ -156,24 +157,30 @@ void Dispatcher::stopMotion() {
     cam_.releaseControl();
 }
 
-bool Dispatcher::advanceMotion(double dt, Vec3& outPos, Angles& outAng, double& outMinAgl) {
+bool Dispatcher::advanceMotion(double dt, Vec3& outPos, Angles& outAng, double& outZoom,
+                               double& outMinAgl) {
     outMinAgl = minAglDefault_;
+    outZoom = 1.0;
     if (track_) {
         motionT_ += dt;
         Vec3 p;
         Angles a;
-        if (track_->sample(motionT_, p, a)) {
+        double z = 1.0;
+        if (track_->sample(motionT_, p, a, z)) {
             lastPos_ = p;
             lastAng_ = a;
+            lastZoom_ = z;
             havePose_ = true;
             outMinAgl = trackMinAgl_;
             outPos = p;
             outAng = a;
+            outZoom = z;
             return true;
         }
         if (trackHoldLast_ && havePose_) {
             outPos = lastPos_;
             outAng = lastAng_;
+            outZoom = lastZoom_;
             outMinAgl = trackMinAgl_;
             return true;
         }
@@ -201,9 +208,11 @@ bool Dispatcher::advanceMotion(double dt, Vec3& outPos, Angles& outAng, double& 
         orbit_->sample(motionT_, center, p, a);
         lastPos_ = p;
         lastAng_ = a;
+        lastZoom_ = 1.0;
         havePose_ = true;
         outPos = p;
         outAng = a;
+        outZoom = 1.0;
         return true;
     }
     return false;
@@ -218,10 +227,10 @@ void Dispatcher::tick(double dt) {
 
     Vec3 pos;
     Angles ang;
-    double minAgl = minAglDefault_;
-    if (advanceMotion(dt, pos, ang, minAgl)) {
+    double zoom = 1.0, minAgl = minAglDefault_;
+    if (advanceMotion(dt, pos, ang, zoom, minAgl)) {
         cam_.takeControl();
-        cam_.applyPose(pos, ang);
+        cam_.applyPose(pos, ang, zoom);
         cam_.applyAglClamp(minAgl);
     }
 }
@@ -356,8 +365,14 @@ void Dispatcher::handleRaw(const InMsg& msg) {
             kf.ang.yaw = fv.at("yaw_deg").numOr(0.0);
             kf.ang.pitch = fv.at("pitch_deg").numOr(0.0);
             kf.ang.roll = fv.at("roll_deg").numOr(0.0);
+            kf.zoom = fv.at("zoom").numOr(1.0);
             if (std::fabs(kf.ang.roll) > kFrameRollMax) {
                 return sendErr(id, "OUT_OF_RANGE", "frame.roll_deg out of range [-60, 60]", msg.from);
+            }
+            if (kf.zoom < kZoomMin || kf.zoom > kZoomMax) {
+                char buf[96];
+                std::snprintf(buf, sizeof(buf), "frame.zoom out of range [%g, %g]", kZoomMin, kZoomMax);
+                return sendErr(id, "OUT_OF_RANGE", buf, msg.from);
             }
             frames.push_back(kf);
         }

@@ -42,7 +42,7 @@ private:
 
     json::Value statusData();
     // Applies the pending motion pose for this frame; returns the AGL floor.
-    bool advanceMotion(double dt, Vec3& outPos, Angles& outAng, double& outMinAgl);
+    bool advanceMotion(double dt, Vec3& outPos, Angles& outAng, double& outZoom, double& outMinAgl);
     void stopMotion();
 
     NetThread& net_;
@@ -56,6 +56,7 @@ private:
     bool trackHoldLast_ = false;
     Vec3 lastPos_;
     Angles lastAng_;
+    double lastZoom_ = 1.0;
     bool havePose_ = false;
 
     double minAglDefault_ = 3.0;

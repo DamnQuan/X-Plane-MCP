@@ -15,6 +15,7 @@ struct Keyframe {
     double t = 0.0;
     Vec3 pos;
     Angles ang;
+    double zoom = 1.0; // camera magnification, 1.0 = normal field of view
 };
 
 // Keyframe position track: Catmull-Rom through the waypoints, per-channel
@@ -28,13 +29,13 @@ public:
     double duration() const { return times_.back(); }
 
     // Returns false when t exceeds duration (track finished).
-    bool sample(double t, Vec3& outPos, Angles& outAng) const;
+    bool sample(double t, Vec3& outPos, Angles& outAng, double& outZoom) const;
 
 private:
     std::vector<double> times_;
     std::vector<Vec3> pos_;
     // Angle channels stored unwrapped per channel so plain spline works.
-    std::vector<double> yaw_, pitch_, roll_;
+    std::vector<double> yaw_, pitch_, roll_, zoom_;
     bool smooth_ = false;
 };
 
