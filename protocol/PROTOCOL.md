@@ -111,7 +111,9 @@
 
 ### env.set_time
 
-`params: {"time_sec": 3600.0}`。设置当前一日时刻,写入 `sim/time/local_time_sec`(0 ≤ time_sec < 86400)。
+`params: {"time_sec": 3600.0}`。设置当前一日时刻(0 ≤ time_sec < 86400)。
+
+实现细节(行为约束):插件先写 `sim/time/use_system_time=0` 解除现实时间同步,再写 `sim/time/zulu_time_sec`(XP12 的 `local_time_sec` 为只读派生值)。解除同步后本会话不会自动恢复;如需回到现实时间,再次调用 `env.set_time` 传当前时刻,或在模拟器设置中重新开启现实时间。
 
 > 环境天气控制暂不提供:X-Plane 12 SDK(XPLM400)移除了旧的 `XPLMSetWeatherMode` 模式接口,新天气 API 处于实验期;待其稳定后以新方法加入,届时协议版本递增。
 

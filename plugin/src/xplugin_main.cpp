@@ -69,3 +69,9 @@ PLUGIN_API void XPluginDisable() {
     if (g_net) g_net->stop();
     g_net.reset();
 }
+
+PLUGIN_API void XPluginReceiveMessage(int inFromWho, int inMessage, void* inParam) {
+    (void)inFromWho;
+    (void)inMessage;
+    (void)inParam;
+}
