@@ -1,0 +1,50 @@
+{
+  "protocol_version": 1,
+  "transport": "udp",
+  "default_port": 51700,
+  "max_datagram_bytes": 65507,
+  "error_codes": [
+    "PARSE_ERROR",
+    "UNSUPPORTED_VERSION",
+    "UNKNOWN_METHOD",
+    "INVALID_PARAMS",
+    "OUT_OF_RANGE",
+    "NOT_READY",
+    "INTERNAL"
+  ],
+  "methods": [
+    "status.query",
+    "camera.take_control",
+    "camera.release_control",
+    "camera.orbit",
+    "camera.keyframe.play",
+    "camera.stop",
+    "env.set_time",
+    "env.set_weather",
+    "replay.set_anchor",
+    "replay.get_anchor",
+    "shot.mark"
+  ],
+  "limits": {
+    "orbit": {
+      "duration_sec": [0.5, 600],
+      "radius_m": [5, 5000],
+      "elevation_deg": [-80, 80],
+      "height_offset_m": [-2000, 2000],
+      "azimuth_start_deg": [-360, 360],
+      "azimuth_rate_deg_s": [-90, 90],
+      "center": ["aircraft", "anchor"]
+    },
+    "keyframe": {
+      "frame_count": [2, 64],
+      "first_t": [0, 600],
+      "duration_sec": [0.1, 600],
+      "roll_deg": [-60, 60],
+      "min_agl_m": [0, 100],
+      "easing": ["linear", "smooth"],
+      "hold_last": [false, true]
+    },
+    "env_time_sec": [0, 86399],
+    "shot_mark_name_len": [1, 120]
+  }
+}
