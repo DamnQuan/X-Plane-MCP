@@ -113,9 +113,7 @@
 
 `params: {"time_sec": 3600.0}`。设置当前一日时刻,写入 `sim/time/local_time_sec`(0 ≤ time_sec < 86400)。
 
-### env.set_weather
-
-`params: {"preset": "clear"|"cloudy"|"overcast"|"stormy"}`。映射到 `XPLMSetWeatherMode`。
+> 环境天气控制暂不提供:X-Plane 12 SDK(XPLM400)移除了旧的 `XPLMSetWeatherMode` 模式接口,新天气 API 处于实验期;待其稳定后以新方法加入,届时协议版本递增。
 
 ### replay.set_anchor
 

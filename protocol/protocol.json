@@ -20,7 +20,6 @@
     "camera.keyframe.play",
     "camera.stop",
     "env.set_time",
-    "env.set_weather",
     "replay.set_anchor",
     "replay.get_anchor",
     "shot.mark"
