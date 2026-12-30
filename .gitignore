@@ -1,0 +1,45 @@
+# X-Plane C++ SDK: user-supplied, redistributed under Laminar Research's SDK
+# license. Never commit it. Covers both spellings since build tools may create
+# either on case-insensitive filesystems.
+/SDK/
+/sdk/
+SDK/
+
+# Build artifacts
+build/
+build-*/
+out/
+*.xpl
+*.o
+*.obj
+*.dll
+*.dylib
+*.so
+*.a
+*.lib
+*.pdb
+*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Editors / IDE / OS
+.vs/
+.vscode/
+.idea/
+.clangd/
+compile_commands.json
+Thumbs.db
+.DS_Store
+
+# Local configuration & logs
+xpmcp.ini
+Log.txt
+Log_ATC.txt
+*.log
